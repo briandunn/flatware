@@ -1,3 +1,10 @@
+if ENV.fetch('COVERAGE', false)
+  require 'simplecov'
+  SimpleCov.start do
+    load_profile 'test_frameworks'
+  end
+end
+
 require 'pathname'
 require 'rspec'
 require 'flatware'
