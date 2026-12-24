@@ -14,4 +14,5 @@ group :development do
   gem 'rubocop', '>= 1.84.0'
   gem 'rubocop-rake'
   gem 'rubocop-rspec'
+  gem 'simplecov', '>= 1.0', require: false
 end

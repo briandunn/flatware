@@ -150,20 +150,10 @@ end
 
 Don't also call `SimpleCov.at_fork` in `after_fork`. The second call adds a second suffix to each worker's name in the report, such as `RSpec (subprocess: 1) (subprocess: 1)`.
 
-Then add a [parallel adapter](https://github.com/simplecov-ruby/simplecov/blob/main/docs/Parallelism.md#registering-a-custom-adapter) at the top of `spec/flatware_helper.rb`. It makes the parent process write the report, and it tells SimpleCov how to wait for the workers:
+Then require flatware's [parallel adapter](https://github.com/simplecov-ruby/simplecov/blob/main/docs/Parallelism.md#parallel-test-runner-adapters) at the top of `spec/flatware_helper.rb`. It makes the parent process write the report, and it tells SimpleCov how to wait for the workers. You need a flatware version later than 2.4.0:
 
 ```ruby
-require 'simplecov'
-
-class FlatwareAdapter < SimpleCov::ParallelAdapters::Base
-  PARENT_PID = Process.pid
-
-  def self.active? = true
-  def self.first_worker? = Process.pid == PARENT_PID
-  def self.wait_for_siblings = Process.waitall
-end
-
-SimpleCov::ParallelAdapters.register FlatwareAdapter
+require 'flatware/simplecov'
 ```
 
 Load this file with `-r ./spec/flatware_helper`, as in the ActiveRecord example. Only the parent checks your coverage limits, and it checks them against the merged report.
