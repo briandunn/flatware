@@ -119,11 +119,6 @@ Flatware.configure do |conf|
   end
 
   conf.after_fork do |test_env_number|
-    ##
-    # uncomment if you're using SimpleCov and have started it in `rails_helper` as suggested here:
-    # @see https://github.com/simplecov-ruby/simplecov/tree/main?tab=readme-ov-file#use-it-with-any-framework
-    # SimpleCov.at_fork.call(test_env_number)
-
     config = ActiveRecord::Base.connection_db_config.configuration_hash
 
     ActiveRecord::Base.establish_connection(
@@ -138,8 +133,70 @@ Now when I run `bundle exec flatware rspec -r ./spec/flatware_helper` My app onl
 
 ## SimpleCov
 
-If you're using SimpleCov, follow [their directions](https://github.com/simplecov-ruby/simplecov/tree/main?tab=readme-ov-file#use-it-with-any-framework) to install. When you have it working as desired for serial runs, add
-`SimpleCov.at_fork.call(test_env_number)` to flatware's `after_fork` hook. You should now get the same coverage stats from parallel and serial runs.
+If you're using SimpleCov, follow [their directions](https://github.com/simplecov-ruby/simplecov#getting-started) to install. When you have it working as desired for serial runs, use `before_fork` to require the file that starts SimpleCov. The ActiveRecord example above does this with `rails_helper`. Two more things have to happen in a parallel run:
+
+- SimpleCov has to start again in each worker after the fork, so that the worker stores its own results.
+- The parent process has to wait for every worker to exit before it merges those results. `flatware rspec` exits as soon as the workers run out of specs, but a worker stores its coverage after that, in an `at_exit` hook. If the parent merges first, any worker that hasn't finished is missing from the `Coverage report generated for ...` line, and coverage drops intermittently.
+
+### SimpleCov 1.0 and later
+
+Set `merge_subprocesses`, and SimpleCov starts again in each worker for you. The `rails` profile (`SimpleCov.start "rails"`) already sets it. Otherwise, set it yourself:
+
+```ruby
+SimpleCov.start do
+  merge_subprocesses true
+end
+```
+
+Don't also call `SimpleCov.at_fork` in `after_fork`. The second call adds a second suffix to each worker's name in the report, such as `RSpec (subprocess: 1) (subprocess: 1)`.
+
+Then add a [parallel adapter](https://github.com/simplecov-ruby/simplecov/blob/main/docs/Parallelism.md#registering-a-custom-adapter) at the top of `spec/flatware_helper.rb`. It makes the parent process write the report, and it tells SimpleCov how to wait for the workers:
+
+```ruby
+require 'simplecov'
+
+class FlatwareAdapter < SimpleCov::ParallelAdapters::Base
+  PARENT_PID = Process.pid
+
+  def self.active? = true
+  def self.first_worker? = Process.pid == PARENT_PID
+  def self.wait_for_siblings = Process.waitall
+end
+
+SimpleCov::ParallelAdapters.register FlatwareAdapter
+```
+
+Load this file with `-r ./spec/flatware_helper`, as in the ActiveRecord example. Only the parent checks your coverage limits, and it checks them against the merged report.
+
+Run your specs in a git repository that has at least one commit. SimpleCov runs `git` when it writes the report. If that command fails, flatware can report "A worker died!" and exit before the report is complete.
+
+### SimpleCov 0.22
+
+SimpleCov 0.22 has no adapters, and its `enable_for_subprocesses` setting doesn't detect flatware's workers. Use the flatware hooks instead. Flatware keeps only one block for each hook, so if you already have a `before_fork` or `after_fork` block, add these lines to the end of it. If a different file starts SimpleCov, require that file instead of `rails_helper`:
+
+```ruby
+Flatware.configure do |conf|
+  conf.before_fork do
+    require 'rails_helper'
+
+    # at_exit hooks run in reverse order. Register this one after
+    # rails_helper loads SimpleCov, so that it runs before the merge.
+    parent_pid = Process.pid
+    at_exit { Process.waitall if Process.pid == parent_pid }
+  end
+
+  conf.after_fork do |test_env_number|
+    SimpleCov.at_fork.call(test_env_number)
+
+    # Store this worker's results, but skip its coverage checks. The parent
+    # checks the merged report.
+    SimpleCov.at_exit do
+      SimpleCov.result
+      SimpleCov.clear_result
+    end
+  end
+end
+```
 
 ## Segmentation faults in the PG gem
 
@@ -190,10 +247,3 @@ Do whatever you want. I'd love to help make sure Flatware meets your needs.
 [![Hashrocket logo](https://hashrocket.com/hashrocket_logo.svg)](https://hashrocket.com)
 
 Flatware is supported by the team at [Hashrocket](https://hashrocket.com), a multidisciplinary design & development consultancy. If you'd like to [work with us](https://hashrocket.com/contact-us/hire-us) or [join our team](https://hashrocket.com/contact-us/jobs), don't hesitate to get in touch.
-
-
-# TODO:
-
-possible simplecov fixes
-
-1. seems like we won't get the same results as serial rspec runs unless we start simplecov after fork. And if we do that, I think a process needs to claim to be the last one for simplecov to run the merge.
