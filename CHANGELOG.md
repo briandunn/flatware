@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+
+### Changes
+
+- Add `flatware/simplecov`, a parallel adapter for SimpleCov 1.0 and later
+
 ## 2.4.0
 
 ### Changes
