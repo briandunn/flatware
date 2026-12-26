@@ -25,6 +25,6 @@ describe Flatware::RSpec::Marshalable::SummaryNotification do
   it 'plays nice with the rspec formatting stuff' do
     notification = RSpec::Core::Notifications::SummaryNotification.new(*args1)
     summary = described_class.from_rspec(notification)
-    expect(summary.fully_formatted).to match(/Finished/)
+    expect(summary.fully_formatted).to include('Finished')
   end
 end
