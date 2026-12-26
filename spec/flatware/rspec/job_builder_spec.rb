@@ -44,6 +44,30 @@ describe Flatware::RSpec::JobBuilder do
       )
     end
 
+    context 'and an example ran for longer than a minute' do
+      let(:persisted_examples) do
+        [
+          { example_id: './fast_1_spec.rb[1]', run_time: '30 seconds' },
+          { example_id: './fast_2_spec.rb[1]', run_time: '30 seconds' },
+          { example_id: './fast_3_spec.rb[1]', run_time: '30 seconds' },
+          { example_id: './slow_spec.rb[1]', run_time: '2 minutes 5.5 seconds' }
+        ].map { |example| example.merge status: 'passed' }
+      end
+
+      let(:files_to_run) { %w[fast_1_spec.rb fast_2_spec.rb fast_3_spec.rb slow_spec.rb] }
+
+      it 'counts the minutes toward its time' do
+        expect(subject).to match_array(
+          [
+            have_attributes(
+              id: match_array(%w[./fast_1_spec.rb ./fast_2_spec.rb ./fast_3_spec.rb])
+            ),
+            have_attributes(id: match_array(%w[./slow_spec.rb]))
+          ]
+        )
+      end
+    end
+
     context 'and this run includes examples that are not persisted' do
       let(:files_to_run) do
         %w[
