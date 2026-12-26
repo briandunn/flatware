@@ -42,6 +42,8 @@ RSpec/ExampleLength:
   Enabled: false
 RSpec/MultipleExpectations:
   Enabled: false
+RSpec/MultipleMemoizedHelpers:
+  Max: 10
 RSpec/NamedSubject:
   Enabled: false
 RSpec/VerifiedDoubles:
