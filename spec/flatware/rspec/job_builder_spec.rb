@@ -21,7 +21,6 @@ describe Flatware::RSpec::JobBuilder do
   let(:persisted_examples) { [] }
   let(:files_to_run) { [] }
 
-
   context 'when this run includes persisted examples' do
     let(:persisted_examples) do
       [
@@ -36,11 +35,11 @@ describe Flatware::RSpec::JobBuilder do
 
     it 'groups them into equal time blocks' do
       expect(subject).to contain_exactly(have_attributes(
-            id: match_array(%w[./fast_1_spec.rb ./fast_2_spec.rb])
-          ), have_attributes(id: match_array(%w[./slow_spec.rb])))
+                                           id: match_array(%w[./fast_1_spec.rb ./fast_2_spec.rb])
+                                         ), have_attributes(id: match_array(%w[./slow_spec.rb])))
     end
 
-    context 'and an example ran for longer than a minute' do
+    context 'when an example runs for longer than a minute' do
       let(:persisted_examples) do
         [
           { example_id: './fast_1_spec.rb[1]', run_time: '30 seconds' },
@@ -53,18 +52,13 @@ describe Flatware::RSpec::JobBuilder do
       let(:files_to_run) { %w[fast_1_spec.rb fast_2_spec.rb fast_3_spec.rb slow_spec.rb] }
 
       it 'counts the minutes toward its time' do
-        expect(subject).to match_array(
-          [
-            have_attributes(
-              id: match_array(%w[./fast_1_spec.rb ./fast_2_spec.rb ./fast_3_spec.rb])
-            ),
-            have_attributes(id: match_array(%w[./slow_spec.rb]))
-          ]
-        )
+        expect(subject).to contain_exactly(have_attributes(
+                                             id: match_array(%w[./fast_1_spec.rb ./fast_2_spec.rb ./fast_3_spec.rb])
+                                           ), have_attributes(id: match_array(%w[./slow_spec.rb])))
       end
     end
 
-    context 'and this run includes examples that are not persisted' do
+    context 'when the run includes examples that are not persisted' do
       let(:files_to_run) do
         %w[
           fast_1_spec.rb
@@ -77,7 +71,8 @@ describe Flatware::RSpec::JobBuilder do
       end
 
       it 'assigns the remaining files round-robin' do
-        expect(subject).to contain_exactly(have_attributes(id: include('./new_1_spec.rb', './new_3_spec.rb')), have_attributes(id: include('./new_2_spec.rb')))
+        expect(subject).to contain_exactly(have_attributes(id: include('./new_1_spec.rb', './new_3_spec.rb')),
+                                           have_attributes(id: include('./new_2_spec.rb')))
       end
     end
   end
