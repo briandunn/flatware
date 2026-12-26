@@ -70,7 +70,7 @@ describe Flatware::Sink::Signal do
       send_signal('INT')
     end
 
-    it_should_behave_like 'a signal initiated shutdown', 'Interrupted'
+    it_behaves_like 'a signal initiated shutdown', 'Interrupted'
   end
 
   describe 'on SIGCLD' do
@@ -85,7 +85,7 @@ describe Flatware::Sink::Signal do
         send_signal('CLD')
       end
 
-      it_should_behave_like 'a signal initiated shutdown', 'A worker died'
+      it_behaves_like 'a signal initiated shutdown', 'A worker died'
     end
 
     context 'when a child has not failed' do
