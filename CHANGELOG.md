@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+
+### Changes
+
+- Require minimum ruby version 3.3
+- Allow ruby version 4.1
+
 ## 2.4.0
 
 ### Changes
