@@ -4,6 +4,9 @@ require 'spec_helper'
 require 'flatware/rspec/job_builder'
 
 describe Flatware::RSpec::JobBuilder do
+  subject do
+    described_class.new([], workers: 2).jobs
+  end
   before do
     allow(RSpec::Core::ExampleStatusPersister).to(
       receive(:load_from).and_return(persisted_examples)
@@ -17,9 +20,6 @@ describe Flatware::RSpec::JobBuilder do
   let(:persisted_examples) { [] }
   let(:files_to_run) { [] }
 
-  subject do
-    described_class.new([], workers: 2).jobs
-  end
 
   context 'when this run includes persisted examples' do
     let(:persisted_examples) do

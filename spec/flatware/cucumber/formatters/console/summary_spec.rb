@@ -2,6 +2,7 @@ require 'spec_helper'
 require 'flatware/cucumber/formatters/console/summary'
 
 describe Flatware::Cucumber::Formatters::Console::Summary do
+  subject { io.tap(&:rewind).read.gsub(/\e[^m]+m/, '') }
   let(:summary) { described_class.new steps, scenarios, io }
   let(:io) { StringIO.new }
   let(:passed) do
@@ -48,7 +49,6 @@ describe Flatware::Cucumber::Formatters::Console::Summary do
   let(:scenarios) { [] }
 
   before { summary.summarize }
-  subject { io.tap(&:rewind).read.gsub(/\e[^m]+m/, '') }
 
   context 'with a passed scenario' do
     let(:scenarios) { [passed] }
