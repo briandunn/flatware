@@ -62,7 +62,7 @@ describe Flatware::Sink do
         )
       end
 
-      it { should eq(:result) }
+      it { is_expected.to eq(:result) }
     end
   end
 
