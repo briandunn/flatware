@@ -18,7 +18,8 @@ describe Flatware::Worker do
 
     it 'exits when dispatch is done' do
       allow(sink).to receive(:ready).and_return(sentinel)
-      subject.listen
+      expect { subject.listen }
+        .not_to raise_error
     end
 
     context 'when we can not connect to the sink' do
@@ -64,7 +65,7 @@ describe Flatware::Worker do
         )
 
         def sink.after_fork(*args)
-          return @after_fork if args.empty?
+          return @after_fork if args.empty? # rubocop:disable RSpec/InstanceVariable
 
           @after_fork = args
         end

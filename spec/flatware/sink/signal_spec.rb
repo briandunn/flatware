@@ -49,7 +49,7 @@ describe Flatware::Sink::Signal do
     attr_reader :messages
 
     it 'aborts' do
-      expect(subject).to have_received(:abort)
+      expect(subject).to have_received(:abort) # rubocop:disable RSpec/SubjectStub
     end
 
     it 'tells the formatter to emit the signal message' do
@@ -70,7 +70,7 @@ describe Flatware::Sink::Signal do
       send_signal('INT')
     end
 
-    it_should_behave_like 'a signal initiated shutdown', 'Interrupted'
+    it_behaves_like 'a signal initiated shutdown', 'Interrupted'
   end
 
   describe 'on SIGCLD' do
@@ -85,7 +85,7 @@ describe Flatware::Sink::Signal do
         send_signal('CLD')
       end
 
-      it_should_behave_like 'a signal initiated shutdown', 'A worker died'
+      it_behaves_like 'a signal initiated shutdown', 'A worker died'
     end
 
     context 'when a child has not failed' do
@@ -96,8 +96,8 @@ describe Flatware::Sink::Signal do
       end
 
       it 'does nothing' do
-        expect(on_interrupt).to_not have_received(:call)
-        expect(subject).to_not have_received(:abort)
+        expect(on_interrupt).not_to have_received(:call)
+        expect(subject).not_to have_received(:abort) # rubocop:disable RSpec/SubjectStub
         expect(formatter_queue).to be_empty
       end
     end

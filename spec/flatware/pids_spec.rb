@@ -1,8 +1,8 @@
 require 'flatware/pid'
 
-describe 'pids' do
-  context 'group pids' do
-    it 'should get all the pids of a group' do
+describe Flatware, '.pids' do
+  context 'with group pids' do
+    it 'gets all the pids of a group' do
       Process.setpgrp
       group_leader_pid = Process.pid
       $0 = 'flatware group leader'
@@ -11,7 +11,7 @@ describe 'pids' do
         sleep 1
       end
       expect(
-        Flatware.pids_of_group(group_leader_pid)
+        described_class.pids_of_group(group_leader_pid)
       ).to include group_leader_pid, child_pid
     end
   end
