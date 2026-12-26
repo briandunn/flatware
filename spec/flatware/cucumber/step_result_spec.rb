@@ -7,7 +7,7 @@ describe Flatware::Cucumber::StepResult do
     subject { described_class.new(status, exception) }
 
     it 'can be serialized' do
-      expect { Marshal.load(Marshal.dump(subject)) }.to_not raise_error
+      expect { Marshal.load(Marshal.dump(subject)) }.not_to raise_error
     end
   end
 end
