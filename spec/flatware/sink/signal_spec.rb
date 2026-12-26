@@ -49,7 +49,7 @@ describe Flatware::Sink::Signal do
     attr_reader :messages
 
     it 'aborts' do
-      expect(subject).to have_received(:abort)
+      expect(subject).to have_received(:abort) # rubocop:disable RSpec/SubjectStub
     end
 
     it 'tells the formatter to emit the signal message' do
@@ -97,7 +97,7 @@ describe Flatware::Sink::Signal do
 
       it 'does nothing' do
         expect(on_interrupt).not_to have_received(:call)
-        expect(subject).not_to have_received(:abort)
+        expect(subject).not_to have_received(:abort) # rubocop:disable RSpec/SubjectStub
         expect(formatter_queue).to be_empty
       end
     end
