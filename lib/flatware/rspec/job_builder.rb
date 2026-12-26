@@ -91,7 +91,9 @@ module Flatware
       end
 
       def parse_example(example_id:, run_time:, **)
-        seconds = run_time.match(/\d+(\.\d+)?/).to_s.to_f
+        seconds = run_time.scan(/(\d+(?:\.\d+)?) (minute|second)/).sum do |amount, unit|
+          amount.to_f * (unit == 'minute' ? 60 : 1)
+        end
         file_name = ::RSpec::Core::Example.parse_id(example_id).first
         { seconds: seconds, file_name: file_name }
       end
