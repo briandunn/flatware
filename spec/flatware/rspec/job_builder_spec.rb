@@ -21,7 +21,6 @@ describe Flatware::RSpec::JobBuilder do
   let(:persisted_examples) { [] }
   let(:files_to_run) { [] }
 
-
   context 'when this run includes persisted examples' do
     let(:persisted_examples) do
       [
@@ -35,9 +34,11 @@ describe Flatware::RSpec::JobBuilder do
     let(:files_to_run) { %w[fast_1_spec.rb fast_2_spec.rb slow_spec.rb] }
 
     it 'groups them into equal time blocks' do
-      expect(subject).to contain_exactly(have_attributes(
-            id: match_array(%w[./fast_1_spec.rb ./fast_2_spec.rb])
-          ), have_attributes(id: match_array(%w[./slow_spec.rb])))
+      expect(subject)
+        .to contain_exactly(
+          have_attributes(id: match_array(%w[./fast_1_spec.rb ./fast_2_spec.rb])),
+          have_attributes(id: match_array(%w[./slow_spec.rb]))
+        )
     end
 
     context 'when the run includes examples that are not persisted' do
@@ -53,7 +54,11 @@ describe Flatware::RSpec::JobBuilder do
       end
 
       it 'assigns the remaining files round-robin' do
-        expect(subject).to contain_exactly(have_attributes(id: include('./new_1_spec.rb', './new_3_spec.rb')), have_attributes(id: include('./new_2_spec.rb')))
+        expect(subject)
+          .to contain_exactly(
+            have_attributes(id: include('./new_1_spec.rb', './new_3_spec.rb')),
+            have_attributes(id: include('./new_2_spec.rb'))
+          )
       end
     end
   end
