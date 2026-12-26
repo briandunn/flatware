@@ -96,8 +96,8 @@ describe Flatware::Sink::Signal do
       end
 
       it 'does nothing' do
-        expect(on_interrupt).to_not have_received(:call)
-        expect(subject).to_not have_received(:abort)
+        expect(on_interrupt).not_to have_received(:call)
+        expect(subject).not_to have_received(:abort)
         expect(formatter_queue).to be_empty
       end
     end
