@@ -40,7 +40,7 @@ describe Flatware::RSpec::JobBuilder do
           ), have_attributes(id: match_array(%w[./slow_spec.rb])))
     end
 
-    context 'and this run includes examples that are not persisted' do
+    context 'when the run includes examples that are not persisted' do
       let(:files_to_run) do
         %w[
           fast_1_spec.rb

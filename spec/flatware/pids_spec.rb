@@ -1,7 +1,7 @@
 require 'flatware/pid'
 
 describe 'pids' do
-  context 'group pids' do
+  context 'with group pids' do
     it 'gets all the pids of a group' do
       Process.setpgrp
       group_leader_pid = Process.pid
