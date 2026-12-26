@@ -3,7 +3,7 @@ Feature: Output
   I want familiar cucumber output
 
   Scenario: success
-    Given a cucumber suite with two features that each sleep for 1 second
+    Given a cucumber suite with 2 features that each sleep for 1 second
     When I run flatware with "cucumber"
     Then the output contains the following:
     """

@@ -168,9 +168,10 @@ If you get a segmentation fault on start you may need to add `ENV["PGGSSENCMODE"
 ## Tinkering
 
 Flatware integration tests use [aruba][a]. In order to get a demo cucumber project you
-can add the `@no-clobber` tag to `features/flatware.feature` and run the test
-with `cucumber features/flatware.feature`. Now you should have a `./tmp/aruba`
-directory. CD there and `flatware` will be in your path so you can tinker away.
+can make a scenario in `features/flatware.feature` fail and run the test
+with `cucumber features/flatware.feature`. Aruba keeps the directory of a failing
+scenario and prints its path. CD there and `flatware` will be in your path so you
+can tinker away.
 
 ## How it works
 
