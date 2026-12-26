@@ -38,3 +38,5 @@ Gemspec/RequiredRubyVersion:
 Gemspec/RequireMFA:
   Enabled: false
   Severity: warning
+RSpec/NamedSubject:
+  Enabled: false
