@@ -13,6 +13,6 @@ describe Flatware::SimpleCovAdapter do
     _pid, status = Process.wait2 worker
 
     expect(described_class).to be_first_worker
-    expect(status).to_not be_success
+    expect(status).not_to be_success
   end
 end
