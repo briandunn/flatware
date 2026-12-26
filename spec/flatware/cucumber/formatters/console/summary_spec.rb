@@ -58,30 +58,30 @@ describe Flatware::Cucumber::Formatters::Console::Summary do
   context 'with 2 failed scenarios' do
     let(:scenarios) { [failed, failed2] }
     it 'displays a list of failed scenarios' do
-      is_expected.to include 'Failing Scenarios:'
-      is_expected.to include 'features/failed.feature'
-      is_expected.to include 'features/failed_2.feature'
+      expect(subject).to include 'Failing Scenarios:'
+      expect(subject).to include 'features/failed.feature'
+      expect(subject).to include 'features/failed_2.feature'
     end
   end
 
   context 'with one passed and one failed scenario' do
     let(:scenarios) { [passed, failed] }
     it 'displays the count' do
-      is_expected.to include %[2 scenarios (1 passed, 1 failed)]
+      expect(subject).to include %[2 scenarios (1 passed, 1 failed)]
     end
   end
 
   context 'with a passed step' do
     let(:steps) { [passed] }
     it 'displays the count' do
-      is_expected.to include %[1 step (1 passed)]
+      expect(subject).to include %[1 step (1 passed)]
     end
   end
 
   context 'with a failed step' do
     let(:steps) { [failed] }
     it 'contains the backtrace' do
-      is_expected.to include 'backtrace'
+      expect(subject).to include 'backtrace'
     end
   end
 end
