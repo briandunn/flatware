@@ -5,7 +5,7 @@ gemspec name: 'flatware-cucumber'
 
 group :development do
   gem 'appraisal'
-  gem 'aruba'
+  gem 'aruba', '>= 3.0'
   gem 'logger'
   gem 'ostruct'
   gem 'pry'

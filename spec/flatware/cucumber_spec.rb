@@ -37,7 +37,7 @@ describe Flatware::Cucumber do
 
         FEATURE
 
-        Dir.chdir Pathname(Dir.pwd).join('tmp/aruba') do
+        cd '.' do
           described_class.run('features/feature_1.feature', [])
           described_class.run('features/feature_2.feature', [])
 
