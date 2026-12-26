@@ -40,6 +40,8 @@ Gemspec/RequireMFA:
   Severity: warning
 RSpec/ExampleLength:
   Enabled: false
+RSpec/MultipleExpectations:
+  Enabled: false
 RSpec/NamedSubject:
   Enabled: false
 RSpec/VerifiedDoubles:
