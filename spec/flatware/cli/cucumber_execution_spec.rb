@@ -241,8 +241,6 @@ describe Flatware::CLI, type: :aruba, exit_timeout: 10 do
       end
 
       it 'prints hook exceptions and backtraces for scenarios and outlines' do
-        pending 'Hook failure backtraces are not reported (previously @wip)'
-
         expect(command.exit_status).to eq(1)
         expect(command.output).to include(
           '4 scenarios (4 failed)',
@@ -251,6 +249,34 @@ describe Flatware::CLI, type: :aruba, exit_timeout: 10 do
           'features/step_definitions/steps.rb:2',
           'features/step_definitions/steps.rb:3'
         )
+        expect(command.output).to include('4 steps (2 passed, 2 skipped)')
+      end
+    end
+
+    context 'with a failing step and after hook' do
+      let(:step_definitions) do
+        <<~RUBY
+          Then('flunk') { raise 'step failed' }
+          After { raise 'after hook failed' }
+        RUBY
+      end
+
+      before do
+        write_feature 'step_and_hook', "Scenario: Both fail\n  Then flunk\n"
+      end
+
+      it 'prints both failures without counting the hook as a step' do
+        expect(command.exit_status).to eq(1)
+        expect(command.output).to include(
+          'step failed',
+          'after hook failed',
+          'features/step_definitions/steps.rb:1',
+          'features/step_definitions/steps.rb:2',
+          '1 scenario (1 failed)',
+          '1 step (1 failed)'
+        )
+        expect(command.output.scan('step failed (RuntimeError)').size).to eq(1)
+        expect(command.output.scan('after hook failed (RuntimeError)').size).to eq(1)
       end
     end
   end

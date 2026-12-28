@@ -8,18 +8,19 @@ module Flatware
         class Summary
           include ::Cucumber::Formatter::Console
 
-          attr_reader :io, :steps, :scenarios
+          attr_reader :io, :steps, :scenarios, :hooks
 
-          def initialize(steps, scenarios = [], io = StringIO.new)
+          def initialize(steps, scenarios = [], io = StringIO.new, hooks: [])
             @io = io
             @steps = steps
             @scenarios = scenarios
+            @hooks = hooks
           end
 
           def summarize
             2.times { io.puts }
             print_failures(steps, 'step')
-            print_failures(scenarios.select(&:failed_outside_step?), 'scenario')
+            print_failures(hooks, 'hook')
             print_failed_scenarios scenarios
             print_counts 'scenario', scenarios
             print_counts 'step', steps
