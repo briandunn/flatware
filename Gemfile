@@ -7,7 +7,6 @@ group :development do
   gem 'appraisal'
   gem 'aruba', '>= 3.0'
   gem 'logger'
-  gem 'ostruct'
   gem 'pry'
   gem 'racc'
   gem 'rake'
