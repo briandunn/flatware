@@ -20,18 +20,29 @@ describe Flatware::Sink::Signal do
   end
 
   before do
+    @previous_signals = Thread.main[:signals]
     allow(Process).to receive(:waitall)
 
     allow(Signal).to receive(:trap) do |signal, &block|
       signal_blocks[signal] = block
     end
 
-    @subject = described_class.listen(formatter, &on_interrupt).tap do |instance|
-      allow(instance).to receive(:abort)
+    @subject = described_class.new(formatter, &on_interrupt)
+    allow(subject).to receive(:abort)
+
+    allow(Thread).to receive(:new).and_wrap_original do |original, &block|
+      @listener_thread = original.call(&block)
     end
+
+    subject.listen
   end
 
-  attr_reader :subject
+  after do
+    listener_thread.kill.join
+    Thread.main[:signals] = @previous_signals
+  end
+
+  attr_reader :subject, :listener_thread
 
   def send_signal(signal)
     signal_blocks.fetch(signal).call
@@ -39,6 +50,8 @@ describe Flatware::Sink::Signal do
 
   shared_examples_for 'a signal initiated shutdown' do |expected_message|
     before do
+      expect(listener_thread.join(1)).to eq(listener_thread)
+
       @messages = 2.times.map do
         Timeout.timeout(1, StandardError, 'formatter did not receive within 1 sec') do
           formatter_queue.pop.message
