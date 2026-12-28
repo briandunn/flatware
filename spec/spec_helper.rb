@@ -9,7 +9,6 @@ Dir[Pathname(__FILE__).dirname.join('support/**/*.rb')]
   .each { |f| require f }
 
 RSpec.configure do |config|
-  config.include WaitingSupport
   config.raise_errors_for_deprecations!
   config.around :each, :verbose do |example|
     Flatware.verbose = true

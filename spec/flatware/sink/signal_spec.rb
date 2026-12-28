@@ -1,4 +1,5 @@
 require 'spec_helper'
+require 'timeout'
 
 describe Flatware::Sink::Signal do
   let(:formatter_queue) { Queue.new }

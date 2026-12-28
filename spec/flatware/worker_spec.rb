@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require 'spec_helper'
+require 'timeout'
 
 describe Flatware::Worker do
   let(:sink) { double Flatware::Sink::Server }
