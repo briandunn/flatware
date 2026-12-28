@@ -29,7 +29,6 @@ Gem::Specification.new do |s|
   s.required_ruby_version = ['>= 3.2', '< 4.2']
   s.require_paths = ['lib']
   s.executables = ['flatware']
-  s.add_dependency %(benchmark)
   s.add_dependency %(drb)
   s.add_dependency %(logger)
   s.add_dependency %(thor), '< 2.0'
