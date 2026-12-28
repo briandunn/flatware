@@ -146,7 +146,3 @@ Then 'the output contains a summary of failing features' do
 
   expect(flatware_process).to have_output Regexp.new Regexp.escape trace
 end
-
-Then 'I see log messages' do
-  expect(flatware_process).to have_output Regexp.new 'flatware sink'
-end
