@@ -14,7 +14,7 @@ module Flatware
         end
 
         def progress(result)
-          progress_formatter.public_send(message_for(result), nil)
+          progress_formatter.public_send(message_for(result), result)
         end
 
         def message(message)
@@ -75,12 +75,12 @@ module Flatware
           ::RSpec::Core::Formatters::ConsoleCodes
         end
 
-        def message_for(result)
+        def message_for(notification)
           {
             passed: :example_passed,
             failed: :example_failed,
             pending: :example_pending
-          }.fetch result.progress
+          }.fetch notification.example.execution_result.status
         end
       end
     end
