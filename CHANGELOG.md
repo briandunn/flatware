@@ -7,6 +7,8 @@ All notable changes to this project will be documented in this file.
 ### Changes
 
 - Add `flatware/simplecov`, a parallel adapter for SimpleCov 1.0 and later
+- Require minimum ruby version 3.3
+- Allow ruby version 4.1
 
 ## 2.4.0
 
