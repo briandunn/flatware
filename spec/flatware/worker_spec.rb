@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require 'spec_helper'
+require 'timeout'
 
 describe Flatware::Worker do
   let(:sink) { double Flatware::Sink::Server }
@@ -51,45 +52,44 @@ describe Flatware::Worker do
 
   describe '::spawn' do
     describe 'hooks' do
+      let!(:hook_pipe) { IO.pipe }
+      let(:before_fork_calls) { [] }
+      let(:after_fork_call) do
+        Timeout.timeout(3) { hook_pipe.first.read.split.map(&:to_i) }
+      end
+
       after do
         Flatware.configuration.reset!
+        hook_pipe.each do |io|
+          io.close unless io.closed?
+        end
+        Process.waitall
       end
 
       it 'calls fork hooks' do
-        endpoint = 'drbunix:test'
-        allow(sink).to receive_messages(
-          before_fork: nil,
-          after_fork: nil,
-          ready: sentinel
-        )
-
-        def sink.after_fork(*args)
-          return @after_fork if args.empty?
-
-          @after_fork = args
-        end
-
-        DRb.start_service(endpoint, sink)
-
-        parent_pid = Process.pid
+        allow(sink).to receive(:ready).and_return(sentinel)
+        allow(DRbObject).to receive(:new_with_uri).and_return(sink)
 
         Flatware.configuration.before_fork do
-          sink.before_fork(parent_pid)
-
-          expect(Process.pid).to eq parent_pid
+          before_fork_calls << Process.pid
         end
 
         Flatware.configuration.after_fork do |n|
-          expect(n).to eq 0
-          expect(Process.pid).not_to eq parent_pid
+          hook_pipe.last.puts(n, Process.pid)
+          hook_pipe.last.close
         end
 
         described_class.spawn(
           count: 1,
           runner: runner,
-          sink: endpoint
+          sink: 'druby://test:12345'
         )
-        Process.waitall
+        hook_pipe.last.close
+
+        expect(Timeout.timeout(3) { Process.wait2(after_fork_call.last) }.last).to be_success
+        expect(before_fork_calls).to eq([Process.pid])
+        expect(after_fork_call.first).to eq(0)
+        expect(after_fork_call.last).not_to eq(Process.pid)
       end
     end
   end

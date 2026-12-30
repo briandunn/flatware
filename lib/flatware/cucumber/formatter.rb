@@ -1,11 +1,10 @@
 require 'cucumber'
 require 'flatware/sink'
-require 'ostruct'
 
 module Flatware
   module Cucumber
     class Formatter
-      Checkpoint = Struct.new :steps, :scenarios do
+      Checkpoint = Struct.new :steps, :scenarios, :hooks do
         def failures?
           scenarios.any?(&:failed?)
         end
@@ -14,10 +13,6 @@ module Flatware
       Scenario = Struct.new :name, :file_colon_line, :status do
         def failed?
           status == :failed
-        end
-
-        def failed_outside_step?
-          false
         end
       end
 
@@ -35,10 +30,11 @@ module Flatware
       def reset
         @steps = []
         @scenarios = []
+        @hooks = []
         @matched_steps = Set.new
       end
 
-      attr_reader :steps, :scenarios, :matched_steps
+      attr_reader :steps, :scenarios, :hooks, :matched_steps
 
       def on_test_case_finished(event)
         scenarios << Scenario.new(
@@ -54,8 +50,14 @@ module Flatware
 
       def on_test_step_finished(event)
         result = event.result
-        return unless really_a_step?(event.test_step) || result.undefined?
+        if really_a_step?(event.test_step) || result.undefined?
+          record_step(result)
+        elsif result.failed?
+          hooks << StepResult.new(result.to_sym, result.exception)
+        end
+      end
 
+      def record_step(result)
         steps << StepResult.new(
           result.to_sym,
           result.failed? && result.exception
@@ -64,7 +66,7 @@ module Flatware
       end
 
       def on_test_run_finished(*)
-        Sink.client.checkpoint Checkpoint.new steps, scenarios
+        Sink.client.checkpoint Checkpoint.new steps, scenarios, hooks
         reset
       end
 

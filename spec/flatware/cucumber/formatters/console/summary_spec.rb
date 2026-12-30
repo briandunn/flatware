@@ -2,14 +2,13 @@ require 'spec_helper'
 require 'flatware/cucumber/formatters/console/summary'
 
 describe Flatware::Cucumber::Formatters::Console::Summary do
-  let(:summary) { described_class.new steps, scenarios, io }
+  let(:summary) { described_class.new steps, scenarios, io, hooks: hooks }
   let(:io) { StringIO.new }
   let(:passed) do
     double(
       'passed step',
       status: :passed,
-      failed?: false,
-      failed_outside_step?: false
+      failed?: false
     )
   end
   let(:failed) do
@@ -19,8 +18,7 @@ describe Flatware::Cucumber::Formatters::Console::Summary do
       failed?: true,
       exception: exception,
       file_colon_line: 'features/failed.feature:3',
-      name: 'failed',
-      failed_outside_step?: false
+      name: 'failed'
     )
   end
   let(:failed2) do
@@ -30,8 +28,7 @@ describe Flatware::Cucumber::Formatters::Console::Summary do
       failed?: true,
       exception: exception,
       file_colon_line: 'features/failed_2.feature:8',
-      name: 'failed_2',
-      failed_outside_step?: false
+      name: 'failed_2'
     )
   end
 
@@ -46,6 +43,7 @@ describe Flatware::Cucumber::Formatters::Console::Summary do
 
   let(:steps) { [] }
   let(:scenarios) { [] }
+  let(:hooks) { [] }
 
   before { summary.summarize }
   subject { io.tap(&:rewind).read.gsub(/\e[^m]+m/, '') }
@@ -82,6 +80,14 @@ describe Flatware::Cucumber::Formatters::Console::Summary do
     let(:steps) { [failed] }
     it 'contains the backtrace' do
       should include 'backtrace'
+    end
+  end
+
+  context 'with a failed hook' do
+    let(:hooks) { [failed] }
+
+    it 'prints the exception without adding to scenario or step counts' do
+      should include('failed 1 hook', 'message', 'backtrace', '0 scenarios', '0 steps')
     end
   end
 end

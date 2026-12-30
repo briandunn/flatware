@@ -214,11 +214,12 @@ If you get a segmentation fault on start you may need to add `ENV["PGGSSENCMODE"
 
 ## Tinkering
 
-Flatware integration tests use [aruba][a]. In order to get a demo cucumber project you
-can make a scenario in `features/flatware.feature` fail and run the test
-with `cucumber features/flatware.feature`. Aruba keeps the directory of a failing
-scenario and prints its path. CD there and `flatware` will be in your path so you
-can tinker away.
+Flatware integration tests use RSpec and [aruba][a]. Run the full suite and lint
+checks with `bundle exec rake`, or just the CLI acceptance specs with
+`bundle exec rspec spec/flatware/cli`. To get a demo Cucumber project, make an
+example in `spec/flatware/cli/cucumber_execution_spec.rb` fail and run that spec.
+Aruba keeps the directory of a failing example and prints its path. CD there
+and `flatware` will be in your path so you can tinker away.
 
 ## How it works
 

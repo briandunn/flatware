@@ -2,10 +2,19 @@ require 'spec_helper'
 require 'aruba/rspec'
 
 describe Flatware::Cucumber do
-  describe '.configure' do
+  describe '.configure', type: :aruba do
     it 'copies the arguments into each job' do
-      config = described_class.configure %w[-t@javascript]
-      expect(config.jobs.map(&:args).uniq).to eq [%w[-t@javascript]]
+      write_file 'features/tagged.feature', <<~FEATURE
+        Feature: Tagged scenarios
+        @javascript
+        Scenario: Tagged
+          Given a step
+      FEATURE
+
+      cd '.' do
+        config = described_class.configure %w[-t@javascript]
+        expect(config.jobs.map(&:args).uniq).to eq [%w[-t@javascript]]
+      end
     end
   end
 

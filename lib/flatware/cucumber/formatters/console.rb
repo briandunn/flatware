@@ -34,7 +34,8 @@ module Flatware
         def summarize(checkpoints)
           steps = checkpoints.flat_map(&:steps)
           scenarios = checkpoints.flat_map(&:scenarios)
-          Summary.new(steps, scenarios, out).summarize
+          hooks = checkpoints.flat_map(&:hooks)
+          Summary.new(steps, scenarios, out, hooks: hooks).summarize
         end
 
         def summarize_remaining(remaining_jobs)
