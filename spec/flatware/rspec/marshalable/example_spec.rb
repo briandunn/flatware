@@ -14,19 +14,21 @@ describe Flatware::RSpec::Marshalable::Example do
 
   it 'carries what is needed to format a backtrace' do
     exception = Exception.new
-    RSpec::Core::Formatters::ExceptionPresenter.new(
-      exception,
-      described_class.new(
-        instance_double(
-          RSpec::Core::Example,
-          execution_result: stub_execution_result(exception),
-          full_description: nil,
-          location: nil,
-          location_rerun_argument: nil,
-          metadata: { shared_group_inclusion_backtrace: [] }
+    expect do
+      RSpec::Core::Formatters::ExceptionPresenter.new(
+        exception,
+        described_class.new(
+          instance_double(
+            RSpec::Core::Example,
+            execution_result: stub_execution_result(exception),
+            full_description: nil,
+            location: nil,
+            location_rerun_argument: nil,
+            metadata: { shared_group_inclusion_backtrace: [] }
+          )
         )
-      )
-    ).fully_formatted(nil)
+      ).fully_formatted(nil)
+    end.not_to raise_error
   end
 
   it 'does not carry constant references in exceptions' do
@@ -58,10 +60,10 @@ describe Flatware::RSpec::Marshalable::Example do
 
     expect(result_exception).to be_an_instance_of(Flatware::SerializedException)
     expect(result_exception.class.to_s).to eq(wrapper_const.to_s)
-    expect(result_exception.class).to_not be_an_instance_of(wrapper_const)
+    expect(result_exception.class).not_to be_an_instance_of(wrapper_const)
 
     expect(result_exception.cause).to be_an_instance_of(Flatware::SerializedException)
     expect(result_exception.cause.class.to_s).to eq(const.to_s)
-    expect(result_exception.cause.class).to_not be_an_instance_of(const)
+    expect(result_exception.cause.class).not_to be_an_instance_of(const)
   end
 end

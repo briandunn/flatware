@@ -8,6 +8,6 @@ describe Flatware::Configuration do
     expect do
       Flatware.configuration.before_fork.call
       Flatware.configuration.after_fork.call(nil)
-    end.to_not raise_error
+    end.not_to raise_error
   end
 end

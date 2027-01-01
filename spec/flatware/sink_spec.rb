@@ -31,7 +31,7 @@ describe Flatware::Sink do
     }
   end
 
-  context 'there is no work' do
+  context 'when there is no work' do
     it 'summarizes' do
       server = described_class::Server.new jobs: [], **defaults
       server.ready(1)
@@ -39,8 +39,8 @@ describe Flatware::Sink do
     end
   end
 
-  context 'there is outstanding work' do
-    context 'and a Result object is received' do
+  context 'when there is outstanding work' do
+    context 'when a Result object is received' do
       it 'prints the result' do
         server = described_class::Server.new jobs: [], **defaults
         server.progress 'progress'
@@ -55,14 +55,14 @@ describe Flatware::Sink do
       described_class.start_server(**defaults)
     end
 
-    context 'returns the server result' do
+    context 'when the server result is returned' do
       before do
         allow(described_class::Server).to receive(:new).and_return(
           instance_double(described_class::Server, start: :result)
         )
       end
 
-      it { should eq(:result) }
+      it { is_expected.to eq(:result) }
     end
   end
 
