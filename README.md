@@ -35,6 +35,10 @@ To run your entire suite with the default rspec options add the `flatware-rspec`
 $ flatware rspec
 ```
 
+Flatware prints a dot for each passing example and a single summary for all workers.
+
+![Running flatware rspec -w 2 shows 24 green dots and reports 24 examples, 0 failures.](docs/rspec.gif)
+
 The rspec runner can balance worker loads, making your suite even faster.
 
 It forms balanced groups of spec files according to their last run times, if
